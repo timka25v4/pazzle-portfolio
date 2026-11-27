@@ -1,32 +1,51 @@
-﻿//using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using TestingPlatform.Application.Dtos;
+using TestingPlatform.Application.Interfaces;
+using TestingPlatform.Application.Requests.Question;
+using TestingPlatform.Application.Responses.Question;
 
-//namespace practice.Controllers;
+namespace TestingPlatform.Controllers;
 
-//[ApiController]
-//[Route("api/[controller]")]
-//public class QuestionsController : ControllerBase
-//{
-//    [HttpGet]
-//    public IActionResult GetAllQuestions() => Ok("Список всех вопросов");
+[ApiController]
+[Route("api/[controller]")]
+public class QuestionsController(IQuestionRepository questionRepository, IMapper mapper) : ControllerBase
+{
+    [HttpGet]
+    public async Task<IActionResult> GetAllQuestions()
+    {
+        var questions = await questionRepository.GetAllAsync();
+        return Ok(mapper.Map<IEnumerable<QuestionResponse>>(questions));
+    }
 
-//    [HttpGet("{id}")]
-//    public IActionResult GetQuestionById(int id)
-//    {
-//        if (id == 1) 
-//            return Ok("Вопрос 1");
-//        return NotFound();
-//    }
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetQuestionById(int id)
+    {
+        var question = await questionRepository.GetByIdAsync(id);
+        return Ok(mapper.Map<QuestionResponse>(question));
+    }
 
-//    [HttpGet("by-test/{testId}")]
-//    public IActionResult GetQuestionsByTestId(int testId) => Ok($"Вопросы для теста {testId}");
+    [HttpPost]
+    public async Task<IActionResult> CreateQuestion([FromBody] CreateQuestionRequest question)
+    {
+        var id = await questionRepository.CreateAsync(mapper.Map<QuestionDto>(question));
+        return StatusCode(StatusCodes.Status201Created, new { Id = id });
+    }
 
-//    [HttpPost]
-//    public IActionResult CreateQuestion() => Created("/api/questions/1", "Вопрос создан");
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateQuestion(int id, [FromBody] UpdateQuestionRequest question)
+    {
+        if (id != question.Id)
+            return BadRequest("Id в маршруте и теле запроса не совпадают.");
 
-//    [HttpPut("{id}")]
-//    public IActionResult UpdateQuestion(int id) => NoContent();
+        await questionRepository.UpdateAsync(mapper.Map<QuestionDto>(question));
+        return NoContent();
+    }
 
-//    [HttpDelete("{id}")]
-//    public IActionResult DeleteQuestion(int id) => NoContent();
-//}
-
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteQuestion(int id)
+    {
+        await questionRepository.DeleteAsync(id);
+        return NoContent();
+    }
+}

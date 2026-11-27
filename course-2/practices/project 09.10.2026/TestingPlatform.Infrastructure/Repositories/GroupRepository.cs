@@ -4,6 +4,7 @@ using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
 using TestingPlatform.Domain.Models;
 using TestingPlatform.Infrastructure.Data;
+using TestingPlatform.Infrastructure.Exceptions;
 
 namespace TestingPlatform.Infrastructure.Repositories;
 
@@ -33,7 +34,7 @@ public class GroupRepository(AppDbContext appDbContext, IMapper mapper) : IGroup
 
         if (group == null)
         {
-            throw new Exception("Группа не найдена.");
+            throw new EntityNotFoundException("Группа не найдена.");
         }
 
         return mapper.Map<GroupDto>(group);

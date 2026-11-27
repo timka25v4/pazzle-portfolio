@@ -15,11 +15,11 @@ namespace TestingPlatform.Domain.Models
 
 		public string Type { get; set; }
 
-		public DateTimeOffset CreatedAt { get; set; }
+		public DateTime CreatedAt { get; set; }
 
-		public DateTimeOffset PublishedAt { get; set; }
+		public DateTime PublishedAt { get; set; }
 
-		public DateTimeOffset Deadline { get; set; }
+		public DateTime Deadline { get; set; }
 
 		public int? DurationMinutes { get; set; }
 

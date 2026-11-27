@@ -1,4 +1,6 @@
-﻿/// <summary>
+﻿using TestingPlatform.Domain.Models;
+
+/// <summary>
 /// Курс
 /// </summary>
 public class Course

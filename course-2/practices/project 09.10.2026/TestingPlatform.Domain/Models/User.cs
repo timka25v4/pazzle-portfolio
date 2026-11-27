@@ -18,10 +18,12 @@ public class User
 	/// </summary>
 	public string Login { get; set; }
 
-	/// <summary>
-	/// Email
-	/// </summary>
-	public string Email { get; set; }
+    public string PasswordHash { get; set; }
+
+    /// <summary>
+    /// Email
+    /// </summary>
+    public string Email { get; set; }
 
 	/// <summary>
 	/// Имя
@@ -46,7 +48,7 @@ public class User
 	/// <summary>
 	/// Время создания
 	/// </summary>
-	public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+	public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
 	[JsonIgnore]
 	/// <summary>

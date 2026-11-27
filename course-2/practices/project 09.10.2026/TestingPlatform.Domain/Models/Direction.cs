@@ -1,4 +1,6 @@
-﻿/// <summary>
+﻿using TestingPlatform.Domain.Models;
+
+/// <summary>
 /// Направление
 /// </summary>
 public class Direction
