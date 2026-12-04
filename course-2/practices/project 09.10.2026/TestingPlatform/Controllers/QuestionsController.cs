@@ -2,8 +2,10 @@
 using Microsoft.AspNetCore.Mvc;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
-using TestingPlatform.Application.Requests.Question;
-using TestingPlatform.Application.Responses.Question;
+using TestingPlatform.Requests.Question;
+using TestingPlatform.Responses.Question;
+using TestingPlatform.Requests.Question;
+using TestingPlatform.Responses.Question;
 
 namespace TestingPlatform.Controllers;
 

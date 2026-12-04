@@ -3,6 +3,7 @@
 //namespace practice.Controllers;
 
 //[ApiController]
+//[Authorize(Roles = "Student")]
 //[Route("api/[controller]")] // базовый маршрут: /api/answers
 //public class AnswersController : ControllerBase
 //{

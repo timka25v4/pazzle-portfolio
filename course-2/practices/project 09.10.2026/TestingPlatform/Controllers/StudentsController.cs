@@ -1,12 +1,16 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using TestingPlatform.Application.Requests.Student;
-using practice.Responses.Student;
+using TestingPlatform.Requests.Student;
+using TestingPlatform.Responses.Student;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
 using TestingPlatform.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
+using TestingPlatform.Responses.Student;
+using TestingPlatform.Requests.Student;
 
 [ApiController]
+[Authorize(Roles = "Student")]
 [Route("api/[controller]")]
 public class StudentsController(IStudentRepository studentRepository, IUserRepository userRepository, IMapper mapper) : ControllerBase
 {

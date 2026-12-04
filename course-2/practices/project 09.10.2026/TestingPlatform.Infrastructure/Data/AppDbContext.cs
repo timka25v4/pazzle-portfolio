@@ -20,8 +20,8 @@ public class AppDbContext : DbContext
 	public DbSet<UserSelectedOption> UserSelectedOptions { get; set; }
 	public DbSet<UserTextAnswer> UserTextAnswers { get; set; }
 	public DbSet<TestResult> TestResults { get; set; }
-
-	public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -160,7 +160,13 @@ public class AppDbContext : DbContext
 			e.HasOne(x => x.Attempt).WithMany().HasForeignKey(x => x.AttemptId).OnDelete(DeleteBehavior.Cascade);
 			e.HasOne(x => x.Student).WithMany(s => s.TestResults).HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
 		});
+        modelBuilder.Entity<RefreshToken>()
+		.HasIndex(rt => rt.TokenHash);
 
-	}
+        modelBuilder.Entity<RefreshToken>()
+            .HasOne(rt => rt.User)
+            .WithMany(u => u.RefreshTokens)
+            .HasForeignKey(rt => rt.UserId);
+    }
 }
 

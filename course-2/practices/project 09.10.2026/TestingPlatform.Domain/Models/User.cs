@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-using TestingPlatform.Domain.Enums;
-
+﻿using TestingPlatform.Domain.Enums;
 namespace TestingPlatform.Domain.Models;
 
 /// <summary>
@@ -8,16 +6,19 @@ namespace TestingPlatform.Domain.Models;
 /// </summary>
 public class User
 {
-	/// <summary>
-	/// Идентификатор пользователя
-	/// </summary>
-	public int Id { get; set; }
+    /// <summary>
+    /// Идентификатор пользователя
+    /// </summary>
+    public int Id { get; set; }
 
-	/// <summary>
-	/// Логин
-	/// </summary>
-	public string Login { get; set; }
+    /// <summary>
+    /// Логин
+    /// </summary>
+    public string Login { get; set; }
 
+    /// <summary>
+    /// Хэш пароля
+    /// </summary>
     public string PasswordHash { get; set; }
 
     /// <summary>
@@ -25,35 +26,36 @@ public class User
     /// </summary>
     public string Email { get; set; }
 
-	/// <summary>
-	/// Имя
-	/// </summary>
-	public string FirstName { get; set; }
+    /// <summary>
+    /// Имя
+    /// </summary>
+    public string FirstName { get; set; }
 
-	/// <summary>
-	/// Отчество
-	/// </summary>
-	public string? MiddleName { get; set; }
+    /// <summary>
+    /// Отчество
+    /// </summary>
+    public string? MiddleName { get; set; }
 
-	/// <summary>
-	/// Фамилия
-	/// </summary>
-	public string LastName { get; set; }
+    /// <summary>
+    /// Фамилия
+    /// </summary>
+    public string LastName { get; set; }
 
-	/// <summary>
-	/// Роль (менеджер или студент)
-	/// </summary>
-	public UserRole Role { get; set; }
+    /// <summary>
+    /// Роль (менеджер или студент)
+    /// </summary>
+    public UserRole Role { get; set; }
 
-	/// <summary>
-	/// Время создания
-	/// </summary>
-	public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    /// <summary>
+    /// Время создания
+    /// </summary>
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-	[JsonIgnore]
-	/// <summary>
-	/// Если роль студент - должна быть запись в таблице Student
-	/// </summary>
-	public Student? Student { get; set; }
+    /// <summary>
+    /// Если роль студент - должна быть запись в таблице Student
+    /// </summary>
+    public Student? Student { get; set; }
+
+    //TODO: практика
+    public List<RefreshToken> RefreshTokens { get; set; }
 }
-

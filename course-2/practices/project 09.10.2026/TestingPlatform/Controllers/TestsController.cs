@@ -2,12 +2,17 @@
 using Microsoft.AspNetCore.Mvc;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
-using TestingPlatform.Application.Requests.Test;
-using TestingPlatform.Application.Responses.Test;
+using TestingPlatform.Requests.Test;
+using TestingPlatform.Responses.Test;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using TestingPlatform.Responses.Test;
+using TestingPlatform.Requests.Test;
 
-namespace practice.Controllers;
+namespace TestingPlatform.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class TestsController(ITestRepository testRepository, IMapper mapper) : ControllerBase
 {
@@ -22,6 +27,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpGet("student/{studentId:int}")]
+    [Authorize(Roles = "Student")]
     public async Task<IActionResult> GetAllForStudent(int studentId)
     {
         var tests = await testRepository.GetAllForStudent(studentId);
@@ -43,6 +49,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpPost]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> CreateTest([FromBody] CreateTestRequest test)
     {
         var id = await testRepository.CreateAsync(mapper.Map<TestDto>(test));
@@ -50,6 +57,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> UpdateTest(int id, [FromBody] UpdateTestRequest test)
     {
         if (id != test.Id)
@@ -60,6 +68,7 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Manager")]
     public async Task<IActionResult> DeleteTest(int id)
     {
         await testRepository.DeleteAsync(id);
@@ -86,4 +95,16 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
     [HttpGet("stats/top-groups")]
     public async Task<IActionResult> GetTopGroupsByTestCount([FromQuery] int top = 10)
         => Ok(await testRepository.GetTopGroupsByTestCountAsync(top));
+
+    [HttpGet("manage")]
+    [Authorize(Roles = "Manager")]
+    [ProducesResponseType(typeof(IEnumerable<TestResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetTestsForManager([FromQuery] bool? isPublic, [FromQuery] List<int> groupIds, [FromQuery] List<int> studentIds)
+    {
+        var userId = HttpContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+        var tests = await testRepository.GetAllAsync(isPublic, groupIds, studentIds);
+
+        return Ok(mapper.Map<IEnumerable<TestResponse>>(tests));
+    }
+
 }

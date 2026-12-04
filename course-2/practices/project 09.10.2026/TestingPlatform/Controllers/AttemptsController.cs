@@ -1,8 +1,9 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using TestingPlatform.Application.Requests.Attempt;
+using TestingPlatform.Requests.Attempt;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
+using TestingPlatform.Requests.Attempt;
 
 namespace TestingPlatform.Controllers;
 
