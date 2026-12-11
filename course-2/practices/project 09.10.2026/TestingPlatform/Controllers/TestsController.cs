@@ -6,8 +6,7 @@ using TestingPlatform.Requests.Test;
 using TestingPlatform.Responses.Test;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using TestingPlatform.Responses.Test;
-using TestingPlatform.Requests.Test;
+using TestingPlatform.Extensions;
 
 namespace TestingPlatform.Controllers;
 
@@ -106,5 +105,39 @@ public class TestsController(ITestRepository testRepository, IMapper mapper) : C
 
         return Ok(mapper.Map<IEnumerable<TestResponse>>(tests));
     }
+    /// <summary>
+    /// Получить список тестов (для студента)
+    /// </summary>
+    /// <remarks>Тесты, доступные студенту (опубликованные).</remarks>
+    /// <returns></returns>
+    [HttpGet("available")]
+    [ProducesResponseType(typeof(IEnumerable<TestResponse>), StatusCodes.Status200OK)]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> GetTestsForStudent()
+    {
+        var studentId = HttpContext.TryGetUserId();
+
+        var tests = await testRepository.GetAllForStudent(studentId);
+
+        return Ok(mapper.Map<IEnumerable<TestResponse>>(tests));
+    }
+    [HttpGet("{id:int}/available")]
+    [ProducesResponseType(typeof(TestResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> GetTestForStudentById(int id)
+    {
+        var studentId = HttpContext.TryGetUserId();
+
+        var test = await testRepository.GetByIdForStudent(id, studentId);
+
+        if (test == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(mapper.Map<TestResponse>(test));
+    }
+
 
 }

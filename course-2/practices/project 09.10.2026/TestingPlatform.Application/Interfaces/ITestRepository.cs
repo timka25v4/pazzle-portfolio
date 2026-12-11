@@ -45,6 +45,10 @@ public interface ITestRepository
     /// </summary>
     /// <param name="id">Идентификатор теста.</param>
     Task DeleteAsync(int id);
+    /// <summary>
+    /// Получить тест по id, если он доступен студенту
+    /// </summary>
+    Task<TestDto?> GetByIdForStudent(int id, int studentId);
     Task<IEnumerable<TestDto>> GetTopRecentAsync(int count = 5);
     Task<IEnumerable<object>> GetTestCountByTypeAsync();
     Task<IEnumerable<object>> GetCourseStatsAsync();

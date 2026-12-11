@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using TestingPlatform.Application.Dtos;
 using TestingPlatform.Application.Interfaces;
+using TestingPlatform.Infrastructure.Repositories;
 using TestingPlatform.Requests.Auth;
 using TestingPlatform.Responses.Auth;
+using TestingPlatform.Responses.Student;
 using TestingPlatform.Services;
 using TestingPlatform.Settings;
 
@@ -17,6 +19,7 @@ public class AuthController(
     IAuthRepository authRepository,
     ITokenService tokenService,
     IRefreshTokenRepository refreshTokenRepository,
+    IStudentRepository studentRepository,
     IMapper mapper,
     IOptions<JwtSettings> options) : ControllerBase
 {
@@ -41,8 +44,13 @@ public class AuthController(
         var userLoginDto = mapper.Map<UserLoginDto>(auth);
         var user = await authRepository.AuthorizeUser(userLoginDto);
         var response = mapper.Map<AuthResponse>(user);
+        var student = await studentRepository.GetStudentByUserId(user.Id);
+
+        if (student != null)
+            response.Student = mapper.Map<StudentResponse>(student);
 
         await GenerateAndSetRefreshTokenAsync(user.Id);
+
         var accessToken = tokenService.CreateAccessToken(response);
 
         return Ok(new
@@ -83,4 +91,5 @@ public class AuthController(
         Response.Cookies.Delete("refreshToken");
         return Ok();
     }
+
 }

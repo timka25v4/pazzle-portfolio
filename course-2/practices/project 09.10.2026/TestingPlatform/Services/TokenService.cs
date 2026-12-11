@@ -6,6 +6,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using TestingPlatform.Responses.Auth;
 using TestingPlatform.Settings;
+using TestingPlatform.Constants;
+using TestingPlatform.Responses.Auth;
 
 namespace TestingPlatform.Services;
 
@@ -23,12 +25,15 @@ public class TokenService : ITokenService
     public string CreateAccessToken(AuthResponse authResponse)
     {
         var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, authResponse.Id.ToString()),
-            new Claim(ClaimTypes.Name, authResponse.Login),
-            new Claim(ClaimTypes.Email, authResponse.Email ?? string.Empty),
-            new Claim(ClaimTypes.Role, authResponse.Role.ToString())
-        };
+    {
+        new Claim(ClaimTypes.NameIdentifier, authResponse.Id.ToString()),
+        new Claim(ClaimTypes.Name, authResponse.Login),
+        new Claim(ClaimTypes.Email, authResponse.Email ?? string.Empty),
+        new Claim(ClaimTypes.Role, authResponse.Role.ToString()),
+    };
+
+        if (authResponse.Student != null)
+            claims.Add(new Claim(TestingPlatformClaimTypes.StudentId, authResponse.Student.Id.ToString()));
 
         var credentials = new SigningCredentials(new SymmetricSecurityKey(_key), SecurityAlgorithms.HmacSha256);
         var expires = DateTime.UtcNow.AddMinutes(_settings.AccessTokenMinutes);

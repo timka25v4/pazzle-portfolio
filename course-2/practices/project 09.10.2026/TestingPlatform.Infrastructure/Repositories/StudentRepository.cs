@@ -76,5 +76,19 @@ public class StudentRepository(AppDbContext appDbContext, IMapper mapper) : IStu
 
         await appDbContext.SaveChangesAsync();
     }
+    public async Task<StudentDto?> GetStudentByUserId(int userId)
+    {
+        var student = await appDbContext.Students
+            .Include(s => s.User)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(student => student.UserId == userId);
+
+        if (student == null)
+        {
+            return null;
+        }
+
+        return mapper.Map<StudentDto>(student);
+    }
 }
 

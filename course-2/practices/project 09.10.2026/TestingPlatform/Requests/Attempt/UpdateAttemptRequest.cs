@@ -2,6 +2,8 @@
 
 public class UpdateAttemptRequest
 {
+    /// <summary>
+    /// Идентификатор попытки
+    /// </summary>
     public int Id { get; set; }
-    public int StudentId { get; set; }
 }

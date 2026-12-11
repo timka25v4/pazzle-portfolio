@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
+
 		modelBuilder.Entity<User>(e =>
 		{
 			e.HasKey(x => x.Id);
@@ -37,7 +38,20 @@ public class AppDbContext : DbContext
 				.WithOne(s => s.User)
 				.HasForeignKey<Student>(s => s.UserId)
 				.OnDelete(DeleteBehavior.Cascade);
-		});
+            e.HasData(
+			new User
+			{
+            Id = 100,
+            FirstName = "Иван",
+            MiddleName = "Иванович",
+            LastName = "Иванов",
+            Login = "manager",
+            Email = "manager@local",
+            PasswordHash = "$2a$11$pThhbbceEToQ9dK9L/7yo.hZ/hi6Kg4mlXa5Z0X8T3OF6100wHGUW", // manager
+            Role = UserRole.Manager,
+            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+			});
+        });
 		modelBuilder.Entity<Student>(e =>
 		{
 			e.HasKey(x => x.Id);

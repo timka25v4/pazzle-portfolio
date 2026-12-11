@@ -35,5 +35,11 @@ public interface IStudentRepository
     /// </summary>
     /// <param name="id">Идентификатор студента.</param>
     Task DeleteAsync(int id);
+    /// <summary>
+    /// Получить студента по UserId
+    /// </summary>
+    /// <param name="userId">Идентификатор пользователя</param>
+    /// <returns></returns>
+    Task<StudentDto?> GetStudentByUserId(int userId);
 }
 
