@@ -1,57 +1,61 @@
-﻿//using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TestingPlatform.Application.Dtos;
+using TestingPlatform.Application.Interfaces;
+using TestingPlatform.Requests.Answer;
 
-//namespace practice.Controllers;
+namespace TestingPlatform.Controllers;
 
-//[ApiController]
-//[Authorize(Roles = "Student")]
-//[Route("api/[controller]")] // базовый маршрут: /api/answers
-//public class AnswersController : ControllerBase
-//{
-//	[HttpGet]
-//	public IActionResult GetAllAnswers() => Ok("Список ответов"); // 200
+//TODO: практика, реализован контроллер ответов (репозиторий был создан ранее)
+[ApiController]
+[Route("api/[controller]")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+[Authorize(Roles = "Manager")]
+public class AnswerController(IAnswerRepository answerRepository, IMapper mapper) : ControllerBase
+{
+    /// <summary>
+    /// Создать ответ на вопрос
+    /// </summary>
+    /// <param name="answer">Модель создания ответа</param>
+    /// <returns></returns>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    // [Authorize(Roles = "Manager")]
+    public async Task<IActionResult> CreateAnswer(CreateAnswerRequest answer)
+    {
+        var answerId = await answerRepository.CreateAsync(mapper.Map<AnswerDto>(answer));
 
-//	[HttpGet("{id:int}")]
-//	public IActionResult GetAnswerById(int id)
-//	{
-//		if (id <= 0)
-//			return BadRequest("Некорректный id"); // 400
+        return StatusCode(StatusCodes.Status201Created, new { Id = answerId });
+    }
 
-//		if (id == 1)
-//			return Ok("Ответ 1"); // 200 (заглушка)
+    /// <summary>
+    /// Обновить ответ на вопрос
+    /// </summary>
+    /// <param name="answer">Модель обновления ответа</param>
+    /// <returns></returns>
+    [HttpPut]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateAnswer(UpdateAnswerRequest answer)
+    {
+        await answerRepository.UpdateAsync(mapper.Map<AnswerDto>(answer));
 
-//		return NotFound(); // 404
-//	}
+        return NoContent();
+    }
 
-//	[HttpPost]
-//	public IActionResult CreateAnswer()
-//	{
-//		// Имитация: создали ответ с id=1
-//		return Created("/api/answers/1", "Создан ответ с id=1"); // 201 + Location
-//	}
+    /// <summary>
+    /// Удалить ответ на вопрос
+    /// </summary>
+    /// <param name="id">Идентификатор ответа.</param>
+    /// <returns></returns>
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Manager")]
+    public async Task<IActionResult> DeleteAnswer(int id)
+    {
+        await answerRepository.DeleteAsync(id);
 
-//	[HttpPut("{id:int}")]
-//	public IActionResult UpdateAnswer(int id)
-//	{
-//		if (id <= 0)
-//			return BadRequest("Некорректный id"); // 400
-
-//		// Имитация: если не существует
-//		if (id != 1)
-//			return NotFound(); // 404
-
-//		// Имитация: обновили
-//		return NoContent(); // 204
-//	}
-
-//	[HttpDelete("{id:int}")]
-//	public IActionResult DeleteAnswer(int id)
-//	{
-//		if (id <= 0)
-//			return BadRequest("Некорректный id"); // 400
-
-//		if (id != 1)
-//			return NotFound(); // 404
-
-//		return NoContent(); // 204
-//	}
-//}
+        return NoContent();
+    }
+}

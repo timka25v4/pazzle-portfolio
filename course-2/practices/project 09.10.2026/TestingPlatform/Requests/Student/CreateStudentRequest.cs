@@ -1,57 +1,24 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace TestingPlatform.Requests.StudentAnswer;
 
-namespace TestingPlatform.Requests.Student;
-
-/// <summary>
-/// Модель создания студента
-/// </summary>
-public class CreateStudentRequest
+public class CreateStudentAnswerRequest
 {
     /// <summary>
-    /// Логин
+    /// К какой попытке привязан выбор
     /// </summary>
-    [Required]
-    public string Login { get; set; }
+    public int AttemptId { get; set; }
 
     /// <summary>
-    /// Пароль
+    /// На какой вопрос дан ответ
     /// </summary>
-    [Required]
-    public string Password { get; set; }
+    public int QuestionId { get; set; }
 
     /// <summary>
-    /// Email
+    /// Какие были выбраны варианты ответов (или один в случае с единичным выбором)
     /// </summary>
-    [Required, EmailAddress]
-    public string Email { get; set; }
+    public List<int>? UserSelectedOptions { get; set; }
 
     /// <summary>
-    /// Имя
+    /// Если вопрос был текстовый, то здесь храним текстовый ответ
     /// </summary>
-    [Required]
-    public string FirstName { get; set; }
-
-    /// <summary>
-    /// Отчество
-    /// </summary>
-    public string MiddleName { get; set; }
-
-    /// <summary>
-    /// Фамилия
-    /// </summary>
-    [Required]
-    public string LastName { get; set; }
-
-    /// <summary>
-    /// Телефон
-    /// </summary>
-    [Required]
-    public string Phone { get; set; }
-
-    /// <summary>
-    /// Ссылка на профиль VK
-    /// </summary>
-    [Required]
-    public string VkProfileLink { get; set; }
+    public string? UserTextAnswers { get; set; }
 }
-
